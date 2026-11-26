@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.tgz
+*.bak-*
+.backups/
+*.log
+_*.mjs
+_*.py
+.DS_Store
+Thumbs.db

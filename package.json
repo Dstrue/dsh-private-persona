@@ -1,0 +1,54 @@
+{
+  "name": "dsh-private-persona",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "私有 Agent 预设集（当前：星见 · 光学 / 天文 / 太阳物理）。每个预设完整沿用官方 standard 预设的工具面，配自带的人设与跨会话长期记忆，记忆落在会话工作区。以后新增的预设也挂在这个包里。",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "agent-preset",
+    "persona",
+    "memory",
+    "optics",
+    "astronomy",
+    "solar-physics"
+  ],
+  "exports": {
+    ".": "./src/index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./memory": "./src/memory.js",
+    "./package.json": "./package.json",
+    "./persona": "./src/persona.md"
+  },
+  "files": [
+    "src",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "README.md",
+    "verify.mjs",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "plugin": {
+      "category": "identity",
+      "displayName": "星见 · 光学/天文/太阳物理 Agent 预设"
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dstrue/dsh-private-persona.git"
+  },
+  "homepage": "https://github.com/Dstrue/dsh-private-persona#readme",
+  "bugs": {
+    "url": "https://github.com/Dstrue/dsh-private-persona/issues"
+  },
+  "license": "MIT"
+}
