@@ -131,7 +131,7 @@ check('patch 与 presets.js 不漂移', () => {
   assert.ok(patch.includes(`{{${PRESET.memoryVariable}}}`), '人设必须引用记忆变量');
   assert.ok(!patch.includes('complete: true'), '标准模式不应再设 complete');
   assert.ok(!patch.includes('includeRuntimeContext: false'), '标准模式要保留运行时上下文');
-  for (const row of ['time-context', 'tool-fs', 'tool-jobs', 'skill-filesystem', 'compaction', 'delegation', 'tool-web', 'tool-office']) {
+  for (const row of ['time-context', 'tool-fs', 'tool-jobs', 'skill-filesystem', 'compaction', 'delegation', 'tool-web', 'tool-cordis', 'tool-document']) {
     assert.ok(patch.includes(`- id: ${row}`), `工具面缺少 standard 的 ${row} 行`);
   }
 });
