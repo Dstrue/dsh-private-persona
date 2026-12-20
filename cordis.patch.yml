@@ -4,7 +4,7 @@
 #                        工具说明、运行时上下文、时区、工作目录）照常保留，人设是其中的前缀段。
 #   · starwatcher-memory 记忆变量（读）+ sw_memory_log / sw_memory_note 两个写入工具（写）。
 #   · 其余               与 presets/standard.patch.yml 同序同参：files/jobs/schedule/skills/
-#                        goals/planning/compaction/delegation/web/office/plugin-manager。
+#                        goals/planning/compaction/delegation/web/document/plugin-manager。
 #
 # 与 standard 的差别只有两处：
 #   1. 多一条记忆行（本包）。
@@ -174,10 +174,12 @@
             config:
               fetch: true
               searchTimeoutMs: 60000
+          - id: tool-cordis
+            name: '@deepseek-ai/dsh-tool-cordis'
           - id: present
             name: '@deepseek-ai/dsh-tool-present'
-          - id: tool-office
-            name: '@deepseek-ai/dsh-tool-office'
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
           - id: tool-plugin-manager
             name: '@deepseek-ai/dsh-plugin-manager/tools'
             disabled: !!js "!ctx.get('profileContext')"

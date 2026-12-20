@@ -62,7 +62,7 @@ dsh plugin install github:Dstrue/dsh-private-persona
 **从本地打的包装**
 
 ```powershell
-dsh plugin install C:\path\to\dsh-private-persona-0.1.0.tgz
+dsh plugin install C:\path\to\dsh-private-persona-0.1.1.tgz
 ```
 
 **从本地源码目录装**：Plugins 页面 **Add plugin → 本地目录**，选这个仓库目录。
