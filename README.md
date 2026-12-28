@@ -96,17 +96,6 @@ dsh plugin install C:\path\to\dsh-private-persona-0.2.0.tgz
 本机开发时也可以用插件管理器直接安装源码目录，profile 会记录为 `link:` 依赖；改源码后重载宿主
 或重新启用 bundle 即可生效，无需重新复制 standard。
 
-## 自检
-
-```powershell
-node verify.mjs
-```
-
-检查项：模块能 import、记忆全流程（写入 / 去重 / 溢出归档 / 压缩 / 变量读回）、星见相对 standard
-只改人设并多一条记忆行、standard 增删工具会自动跟随、补丁只挂 bootstrap 不再内嵌工具面或 workflow 包、
-人设文件已更名且只引用已注册的变量。全部在临时目录里跑，不碰真实记忆。真实宿主验收需确认注册表里
-`starwatcher` 不 `broken`，行数为 standard + 1。
-
 ## 文件
 
 | 文件 | 作用 |
@@ -118,12 +107,11 @@ node verify.mjs
 | `src/memory.js` | 记忆：变量注入 + 两个写入工具 + 归档 |
 | `src/presets.js` | 预设清单（id / 名称 / 记忆文件名 / 变量名 / 工具名） |
 | `src/index.js` | 记忆行入口，导出预设元信息与人设正文 |
-| `verify.mjs` | 自检脚本 |
 
 ## 想改的地方
 
 - 换记忆文件名/变量名/工具名：只改 `src/presets.js` 与 `package.json` 的 `./persona`（若改人设文件名）；
-  bootstrap 会据此生成记忆行，verify 会检查派生结果。
+  bootstrap 会据此生成记忆行。
 - 想让它更「人味」或更「教授味」：改 `src/persona-starwatcher-hoshimi.md`；重载宿主后新会话生效。
 - 想加 standard 没有的工具：在 `src/bootstrap.js` 的 `derivePreset()` 里像 `starwatcher-memory` 一样追加增量行；
   不要复制整个 standard 列表。standard 自带的工具升级会自动出现。

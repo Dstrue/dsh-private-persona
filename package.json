@@ -28,7 +28,6 @@
     "cordis.patch.yml",
     "locale/*.json",
     "README.md",
-    "verify.mjs",
     "LICENSE"
   ],
   "dsh": {
