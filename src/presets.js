@@ -1,15 +1,15 @@
 /**
  * 预设清单（唯一事实来源）。
  *
- * patch 里的 preset id / name / description / order 必须与这里一致；
- * `verify.mjs` 会拿 patch 文本和这份清单对一遍，防止两边漂移。
+ * `src/bootstrap.js` 启动时读取这份清单，把星见从当前 DSH 的 standard 预设派生出来；
+ * `cordis.patch.yml` 只负责挂载 bootstrap，不再保存重复的预设字段或工具清单。
  */
 export const PRESET = {
   id: 'starwatcher',
   name: '星见Agent预设',
   order: 8,
   /** 人设正文（相对本文件）。 */
-  personaFile: './persona.md',
+  personaFile: './persona-starwatcher-hoshimi.md',
   /** 记忆文件（默认放在会话工作区根目录）。 */
   memoryFile: 'starwatcher-hoshimi.md',
   /** 记忆落点：`workspace` 跟着工作区走 / `home` 落在 DSH_HOME。 */

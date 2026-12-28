@@ -1,8 +1,8 @@
 {
   "name": "dsh-private-persona",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "type": "module",
-  "description": "私有 Agent 预设集（当前：星见 · 光学 / 天文 / 太阳物理）。每个预设完整沿用官方 standard 预设的工具面，配自带的人设与跨会话长期记忆，记忆落在会话工作区。以后新增的预设也挂在这个包里。",
+  "description": "私有 Agent 预设集（当前：星见 · 光学 / 天文 / 太阳物理）。启动时从当前 DSH 已注册的官方 standard 预设动态派生，只替换人设并注入记忆行，不再复制工具清单；记忆落在会话工作区。",
   "keywords": [
     "deepseek-harness",
     "dsh",
@@ -17,10 +17,11 @@
   ],
   "exports": {
     ".": "./src/index.js",
+    "./bootstrap": "./src/bootstrap.js",
     "./locale/*.json": "./locale/*.json",
     "./memory": "./src/memory.js",
     "./package.json": "./package.json",
-    "./persona": "./src/persona.md"
+    "./persona": "./src/persona-starwatcher-hoshimi.md"
   },
   "files": [
     "src",
@@ -40,7 +41,8 @@
     }
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20",
+    "dsh": "^0.4.0-rc.1"
   },
   "repository": {
     "type": "git",

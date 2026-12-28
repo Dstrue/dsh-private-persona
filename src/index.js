@@ -1,11 +1,11 @@
 /**
  * dsh-private-persona —— 私有 Agent 预设集的入口（当前只有「星见」）。
  *
- * 行为全部由 `cordis.patch.yml` 声明：一条 `@deepseek-ai/dsh-agent-preset` 行
- * （预设本体：id / name / description / order / plugins），其中挂载本包一行
- * `dsh-private-persona`，由它注册记忆变量与两个写入工具。
+ * 预设由 `src/bootstrap.js` 在启动时从官方 standard 预设动态派生
+ * （id / name / description / order / plugins），只替换人设并插入本包的记忆行；
+ * 该记忆行挂载本包入口，由它注册记忆变量与两个写入工具。
  *
- * Host 侧本文件只复用 `./memory.js`，不自己实现任何服务。
+ * Host 侧本文件复用 `./memory.js` 并导出人设/元信息，不自己实现任何服务。
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -16,12 +16,13 @@ const read = (rel) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)),
 
 /** 预设清单与工具函数原样转发，供校验脚本和调试复用。 */
 export { PRESET, presetById } from './presets.js';
+export { derivePreset } from './bootstrap.js';
 export * as memory from './memory.js';
 
 /** 预设 id。 */
 export const PRESET_ID = PRESET.id;
 
-/** 人设正文（persona.md）。 */
+/** 人设正文（src/persona-starwatcher-hoshimi.md）。 */
 export const personaText = read(PRESET.personaFile);
 
 /**

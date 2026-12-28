@@ -5,9 +5,10 @@
 // 检查内容：
 //   1. src/*.js 能被 import（语法 + 导出齐全）
 //   2. 记忆模块的全流程：空文件 → 滚动摘要 → 固定区 → 去重 → 溢出归档 → 变量读回
-//   3. cordis.patch.yml 与 src/presets.js 的 id / name / description / 记忆配置不漂移
-//   4. 人设没引用未注册的变量，且 patch 里确实引用 starwatcher_memory
-//   5. 所有测试都在临时目录里跑，不碰真实 DSH_HOME
+//   3. 星见从当前 standard 派生：只改 persona.prefix 并多一条 starwatcher-memory 行
+//   4. cordis.patch.yml 只挂 bootstrap，不再内嵌工具面或已移除的 workflow 包
+//   5. 人设文件已更名为 persona-starwatcher-hoshimi.md，只引用已注册的变量
+//   6. 所有测试都在临时目录里跑，不碰真实 DSH_HOME
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -19,6 +20,15 @@ const results = [];
 function check(label, fn) {
   try {
     fn();
+    results.push(['ok', label]);
+  } catch (err) {
+    results.push(['fail', `${label}: ${err?.message ?? err}`]);
+  }
+}
+
+async function checkAsync(label, fn) {
+  try {
+    await fn();
     results.push(['ok', label]);
   } catch (err) {
     results.push(['fail', `${label}: ${err?.message ?? err}`]);
@@ -116,27 +126,28 @@ check('注入长度上限会先丢旧摘要而不是丢固定区', () => {
   assert.match(text, /5772 K|固定记忆/);
 });
 
-check('patch 与 presets.js 不漂移', () => {
+check('cordis.patch.yml 只挂 bootstrap，不内嵌 standard 或 workflow 工具', () => {
   const patch = readFileSync(here('./cordis.patch.yml'), 'utf8');
-  assert.match(patch, new RegExp(`id: preset-${PRESET.id}`), 'patch 里要有 preset-<id> 行');
-  assert.match(patch, new RegExp(`\\n        id: ${PRESET.id}\\n`), 'patch 里要有 config.id');
-  assert.ok(patch.includes(`name: ${PRESET.name}`), 'patch 里要有 config.name');
-  assert.ok(patch.includes(PRESET.description), 'patch 里要有 config.description');
-  assert.ok(patch.includes(`order: ${PRESET.order}`), 'patch 里要有 config.order');
-  assert.ok(patch.includes(`name: 'dsh-private-persona'`), 'patch 要挂载本包');
-  assert.ok(patch.includes(`file: ${PRESET.memoryFile}`), 'patch 记忆文件名要对');
-  assert.ok(patch.includes(`variableName: ${PRESET.memoryVariable}`), 'patch 记忆变量名要对');
-  assert.ok(patch.includes(`logToolName: ${PRESET.logTool}`), 'patch 摘要工具名要对');
-  assert.ok(patch.includes(`noteToolName: ${PRESET.noteTool}`), 'patch 固定区工具名要对');
-  assert.ok(patch.includes(`{{${PRESET.memoryVariable}}}`), '人设必须引用记忆变量');
-  assert.ok(!patch.includes('complete: true'), '标准模式不应再设 complete');
-  assert.ok(!patch.includes('includeRuntimeContext: false'), '标准模式要保留运行时上下文');
-  for (const row of ['time-context', 'tool-fs', 'tool-jobs', 'skill-filesystem', 'compaction', 'delegation', 'tool-web', 'tool-cordis', 'tool-document']) {
-    assert.ok(patch.includes(`- id: ${row}`), `工具面缺少 standard 的 ${row} 行`);
+  assert.match(patch, /id: private-persona-presets/, 'patch 要挂 bootstrap 行');
+  assert.match(patch, /name: 'dsh-private-persona\/bootstrap'/, 'patch 要指到 ./bootstrap 导出');
+  assert.equal((patch.match(/^\s*- id:/gm) ?? []).length, 1, 'patch 只应声明一个 bootstrap 插件行');
+  for (const forbidden of [
+    '@deepseek-ai/dsh-workflow-ptc',
+    '@deepseek-ai/dsh-tool-workflow',
+    '@deepseek-ai/dsh-tool-pwsh',
+    '@deepseek-ai/dsh-tool-fs',
+    '@deepseek-ai/dsh-skill-filesystem',
+    'workflowEngine:',
+  ]) {
+    assert.ok(!patch.includes(forbidden), `patch 不应再复制工具面：${forbidden}`);
   }
+  assert.ok(!patch.includes('{{starwatcher_memory}}'), '人设已移入 src/*.md，不应再重复写在 patch');
 });
 
-check('人设正文与 patch 摘要一致地提到两个写入工具', () => {
+check('人设文件已更名且正文提到两个写入工具', () => {
+  assert.equal(PRESET.personaFile, './persona-starwatcher-hoshimi.md');
+  assert.equal(existsSync(here('./src/persona-starwatcher-hoshimi.md')), true);
+  assert.equal(existsSync(here('./src/persona.md')), false, '旧 persona.md 不应继续存在');
   const persona = index.personaText;
   assert.ok(persona.includes(PRESET.logTool), '人设要提到 sw_memory_log');
   assert.ok(persona.includes(PRESET.noteTool), '人设要提到 sw_memory_note');
@@ -154,6 +165,69 @@ check('默认落在工作区根目录，不再写 DSH_HOME', () => {
   assert.ok(!memory.memoryPath(FILE).startsWith(sandboxHome), '默认不该再落到 DSH_HOME');
   assert.ok(memory.memoryPath(FILE, 'home').startsWith(sandboxHome), 'home 模式应落在 DSH_HOME');
   assert.ok(memory.archiveDir(FILE).startsWith(sandboxWorkspace), '归档也应跟工作区走');
+});
+
+const STANDARD = [
+  { id: 'persona', name: '@deepseek-ai/dsh-persona', config: { prefix: 'official standard prefix', complete: false } },
+  { id: 'progress-updates', name: '@deepseek-ai/dsh-progress-updates' },
+  {
+    id: 'planning',
+    name: 'cordis:group',
+    group: true,
+    isolate: { planMode: true },
+    config: [{ id: 'plan-mode', name: '@deepseek-ai/dsh-plan-mode', config: { section: 'official plan text\n' } }],
+  },
+  { id: 'tool-bash', name: '@deepseek-ai/dsh-tool-bash', disabled: { __jsExpr: "process.platform === 'win32'" } },
+  { id: 'tool-plugin-market', name: '@deepseek-ai/dsh-plugin-market/tools', disabled: true },
+];
+
+await checkAsync('星见从 standard 派生：只改人设并插入自己的记忆行', async () => {
+  const original = structuredClone(STANDARD);
+  const definition = await index.derivePreset(STANDARD);
+  assert.deepEqual(STANDARD, original, '不能修改传入的 standard 定义');
+  assert.equal(definition.id, PRESET.id);
+  assert.equal(definition.name, PRESET.name);
+  assert.equal(definition.description, PRESET.description);
+  assert.equal(definition.order, PRESET.order);
+  assert.equal(definition.plugins.length, STANDARD.length + 1);
+
+  const memoryIndex = definition.plugins.findIndex((row) => row.id === 'starwatcher-memory');
+  assert.equal(memoryIndex, 1, 'starwatcher-memory 紧跟在 persona 后面');
+  assert.deepEqual(definition.plugins[memoryIndex], {
+    id: 'starwatcher-memory',
+    name: 'dsh-private-persona',
+    config: {
+      row: 'memory',
+      file: PRESET.memoryFile,
+      scope: 'workspace',
+      variableName: PRESET.memoryVariable,
+      logToolName: PRESET.logTool,
+      noteToolName: PRESET.noteTool,
+      maxChars: memory.MEMORY_MAX_CHARS,
+      turnLimit: memory.DEFAULT_TURN_LIMIT,
+      detailLimit: memory.DEFAULT_DETAIL_LIMIT,
+    },
+  });
+
+  const actual = structuredClone(definition.plugins);
+  actual.splice(memoryIndex, 1);
+  actual[0].config.prefix = 'official standard prefix';
+  assert.deepEqual(actual, STANDARD, '除人设和记忆行外，必须与 standard 完全一致');
+
+  const expectedPersona = index.personaText.replace(/\r\n/g, '\n').replace(/\n$/, '');
+  assert.equal(definition.plugins[0].config.prefix, expectedPersona, '人设应来自更名后的完整人设文件');
+});
+
+await checkAsync('standard 新增或移除工具时星见自动跟随', async () => {
+  const grown = [...structuredClone(STANDARD), { id: 'future-tool', name: '@deepseek-ai/future-tool' }];
+  const grownDefinition = await index.derivePreset(grown);
+  assert.ok(grownDefinition.plugins.some((row) => row.id === 'future-tool'));
+  assert.equal(grownDefinition.plugins.length, grown.length + 1);
+
+  const shrunk = structuredClone(STANDARD).filter((row) => row.id !== 'tool-bash');
+  const shrunkDefinition = await index.derivePreset(shrunk);
+  assert.equal(shrunkDefinition.plugins.some((row) => row.id === 'tool-bash'), false);
+  assert.equal(shrunkDefinition.plugins.length, shrunk.length + 1);
 });
 
 rmSync(sandboxHome, { recursive: true, force: true });
