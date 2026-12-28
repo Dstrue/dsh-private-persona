@@ -38,7 +38,7 @@ DSH 0.4.0-rc.1 的 `@deepseek-ai/dsh-agent-preset` 没有 `extends`，也不能�
   已创建的会话保留各自启动时的 revision，不会被重建。
 - **兼容边界**：读取的是 `agentPresets.definitions` 里的运行时定义，属于兼容实现，不是 DSH 官方扩展协议。
   未来 DSH 若改动该内部结构，bootstrap 会明确报错提示维护，而不会继续使用过时的副本。
-  `package.json` 的 `engines.dsh` 为 `^0.4.0-rc.1`：0.4.x 允许加载，未来 0.5 未经适配会先被 DSH 拒绝。
+  包不声明 `engines` 版本要求，能否加载由 DSH 与运行环境决定。
 
 旧版 0.1.1 把旧 standard 的 `plugins` 整份复制进 patch，其中还保留了 `@deepseek-ai/dsh-workflow-ptc`、
 `@deepseek-ai/dsh-tool-workflow` 与 `workflowEngine` 隔离。DSH 0.3.0-rc.3 已移除这些包，升级到 0.4.0-rc.1 后
@@ -100,7 +100,7 @@ dsh plugin install C:\path\to\dsh-private-persona-0.2.0.tgz
 
 | 文件 | 作用 |
 |---|---|
-| `package.json` | 版本、exports（含 `./bootstrap` 与 `./persona`）、`engines.dsh` |
+| `package.json` | 版本、exports（含 `./bootstrap` 与 `./persona`） |
 | `cordis.patch.yml` | 只挂载 Host bootstrap 行 |
 | `src/bootstrap.js` | 读取当前 standard → 派生并注册星见预设 |
 | `src/persona-starwatcher-hoshimi.md` | 完整人设（观测者手册），由 `src/index.js` 导出 |

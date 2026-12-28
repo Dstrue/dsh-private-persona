@@ -39,10 +39,6 @@
       "displayName": "星见 · 光学/天文/太阳物理 Agent 预设"
     }
   },
-  "engines": {
-    "node": ">=20",
-    "dsh": "^0.4.0-rc.1"
-  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Dstrue/dsh-private-persona.git"
